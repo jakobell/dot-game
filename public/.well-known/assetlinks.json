@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.vercel.dot_game_n4fl.twa",
+      "sha256_cert_fingerprints": [
+        "5A:21:0E:67:64:EE:AD:7A:B7:9F:6D:59:C4:B5:31:90:18:03:55:BD:92:94:E4:C0:2F:12:40:ED:EC:16:A0:63"
+      ]
+    }
+  }
+]
