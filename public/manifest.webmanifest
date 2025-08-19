@@ -1,0 +1,13 @@
+{
+  "name": "Tap the Dot",
+  "short_name": "Dot",
+  "start_url": "/game",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#4f46e5",
+  "icons": [
+    { "src": "/icons/icon_app_192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/icon_app.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
