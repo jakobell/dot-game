@@ -78,6 +78,7 @@ export default function Game() {
     targetRef.current.y = state.current.player.y;
 
     // Pointer handling (smooth follow)
+    // Pointer handling (smooth follow)
     const onMove = (x, y) => {
       const rect = cvs.getBoundingClientRect();
       targetRef.current.x = Math.min(Math.max(0, x - rect.left), state.current.w);
@@ -88,9 +89,15 @@ export default function Game() {
       if (!e.touches?.length) return;
       const t = e.touches[0];
       onMove(t.clientX, t.clientY);
+      e.preventDefault(); // <<< verhindert Scroll
     };
+
     cvs.addEventListener("mousemove", pmove);
-    cvs.addEventListener("touchmove", tmove, { passive: true });
+    cvs.addEventListener("touchmove", tmove, { passive: false }); // <<< wichtig
+    // Optional: Rad-Scroll blocken (Desktop)
+    const wheelBlock = (e) => e.preventDefault();
+    cvs.addEventListener("wheel", wheelBlock, { passive: false });
+
 
     // Start audio on first gesture
     const enableAudio = () => {
@@ -129,6 +136,8 @@ export default function Game() {
       window.removeEventListener("resize", resize);
       cvs.removeEventListener("mousemove", pmove);
       cvs.removeEventListener("touchmove", tmove);
+      cvs.removeEventListener("wheel", wheelBlock);
+
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [running, paused]);
@@ -382,16 +391,44 @@ export default function Game() {
       <style jsx>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap');
         .game-root {
-          position: relative;
-          min-height: 100vh;
+          position: fixed;       /* <<< fixiert, kein Dokument-Scroll */
+          inset: 0;              /* volle Viewportfläche */
+          overflow: hidden;      /* keine Scrollbars */
           background: radial-gradient(1200px 800px at 10% -10%, #4f46e5 0%, transparent 50%),
                       radial-gradient(900px 600px at 110% 10%, #06b6d4 0%, transparent 45%),
-                      radial-gradient(1000px 700px at 50% 120%, #a855f7 0%, transparent 45%),
-                      #0b1020;
+                      radial-gradient(1000px 700px at 50% 120%, #a855f7 0%, transparent 45%), #0b1020;
           color: #fff;
-          overflow: hidden;
           -webkit-tap-highlight-color: transparent;
-          font-family: 'Inter', system-ui, sans-serif;
+          touch-action: none;     /* <<< keine Gesten → Canvas bekommt die Events */
+        }
+        .wrap {
+          position: relative;
+          z-index: 2;
+          max-width: 920px;
+          margin: 0 auto;
+          padding: 16px;
+          display: grid;
+          grid-template-rows: auto 1fr auto;
+          gap: 12px;
+          height: 100svh;        /* <<< garantiert volle Höhe inkl. mobiler Chrome */
+          width: 100%;
+          box-sizing: border-box;
+        }
+        .stage {
+          position: relative;
+          display: grid;
+          place-items: stretch;
+          padding: 8px;
+          min-height: 0; /* verhindert Grid-Overflow */
+        }
+        .cvs {
+          width: 100%;
+          height: 100%;          /* <<< füllt die Stage vollständig */
+          border-radius: 16px;
+          background: radial-gradient(600px 320px at 30% 40%, rgba(255,255,255,0.08), transparent 60%),
+                      radial-gradient(600px 320px at 70% 60%, rgba(255,255,255,0.08), transparent 60%),
+                      rgba(255,255,255,0.03);
+          border: 1px solid rgba(255,255,255,0.14);
         }
         .bg {
           position: fixed;
@@ -402,17 +439,7 @@ export default function Game() {
           filter: blur(18px) saturate(1.1) brightness(0.9);
           opacity: 0.8;
         }
-        .wrap {
-          position: relative;
-          z-index: 2;
-          max-width: 920px;
-          margin: 0 auto;
-          padding: 24px;
-          display: grid;
-          grid-template-rows: auto 1fr auto;
-          gap: 16px;
-          min-height: 100vh;
-        }
+
         .glass {
           background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
           border: 1px solid rgba(255,255,255,0.2);
@@ -460,22 +487,6 @@ export default function Game() {
         }
         .btn:disabled { opacity: 0.5; cursor: default; }
 
-        .stage {
-          position: relative;
-          min-height: 62vh;
-          display: grid;
-          place-items: stretch;
-          padding: 10px;
-        }
-        .cvs {
-          width: 100%;
-          height: 62vh;
-          border-radius: 16px;
-          background: radial-gradient(600px 320px at 30% 40%, rgba(255,255,255,0.08), transparent 60%),
-                      radial-gradient(600px 320px at 70% 60%, rgba(255,255,255,0.08), transparent 60%),
-                      rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.14);
-        }
         .overlay {
           position: absolute;
           inset: 0;
